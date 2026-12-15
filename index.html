@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>나무증권 해외주식 고객 특성 분석</title>
+<meta name="claude:search" content="해외주식 앱 고객 특성을 여덟 가지로 정리한 분석 리포트. MAU 구성, 해외주식 거래 전환, 현재가·주문 경로, 환전 이탈, 거래 스타일, 신규 고객 리텐션, 시장 점유율을 막대 그래프와 표로 보여준다. 왼쪽 섹션 내비와 회색 배경 위 흰 카드로 구성된 대시보드형 문서.">
+<link rel="icon" type="image/jpeg" href="assets/app-icon.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --line:#e7e9ee; --text:#17191d; --sub:#4b525d; --faint:#737a86;
+  --green:#1a9b5e; --green-soft:#e6f5ed;
+  --blue:#2f62e6; --blue-soft:#e9effd;
+  --bad:#e0483e; --bad-soft:#fdecea; --chip:#f0f2f5;
+  --nav-hover:#eceef2; --nav-on:#e4e7ec; --warm:#fff7e0; --quote:#f8f9fb;
+  --s1:#2f62e6; --s2:#6f93f0; --s3:#b3c6f7; --s4:#dfe6f6;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){
+:root{
+  --bg:#111317; --surface:#1a1d22; --line:#2c3038; --text:#e9ebef; --sub:#bcc2cc; --faint:#8f96a2;
+  --green:#3cc382; --green-soft:#173225;
+  --blue:#7397ff; --blue-soft:#1c2748;
+  --bad:#ff6b61; --bad-soft:#3a1d1b; --chip:#252930;
+  --nav-hover:#1f2329; --nav-on:#2a2f37; --warm:#3a3117; --quote:#22262c;
+  --s1:#7397ff; --s2:#4f6fc4; --s3:#34477a; --s4:#283247;
+}
+img{opacity:.95}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;padding-left:216px}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 16px 80px}
+a{color:inherit}
+
+/* 내비 */
+.nav{position:fixed;left:0;top:0;bottom:0;width:216px;background:var(--bg);padding:24px 12px;display:flex;flex-direction:column;gap:2px;z-index:20;overflow-y:auto}
+.nav .brand{display:flex;align-items:center;gap:10px;padding:0 10px 22px;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.nav .brand img{width:30px;height:30px;border-radius:8px;flex:none;display:block}
+.nav a{display:flex;gap:8px;padding:8px 12px;border-radius:8px;font-size:16px;font-weight:500;color:var(--sub);text-decoration:none;transition:background .15s,color .15s}
+.nav a .n{color:var(--faint);font-variant-numeric:tabular-nums;width:14px;flex:none}
+.nav a:hover{background:var(--nav-hover);color:var(--text)}
+.nav a.on{background:var(--nav-on);color:var(--text);font-weight:700}
+.nav a.on .n{color:var(--text)}
+.nav .gap{height:10px}
+
+/* 헤더 */
+header{margin-bottom:24px}
+.team{font-size:14px;font-weight:600;color:var(--sub);margin:0 0 6px}
+h1{font-size:34px;line-height:1.25;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
+.updated{color:var(--sub);font-size:14px;display:flex;flex-wrap:wrap;gap:0 6px}
+.updated .sep{color:var(--faint)}
+
+.card{background:var(--surface);border-radius:14px}
+.panel{padding:24px 26px;margin-bottom:16px}
+h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+h2 .no{display:inline-flex;width:28px;height:28px;border-radius:8px;background:var(--text);color:var(--surface);font-size:15px;font-weight:700;align-items:center;justify-content:center;flex:none}
+.lead{font-size:17px;color:var(--sub);margin:8px 0 18px}
+.hint{font-size:13px;color:var(--faint)}
+h3{font-size:16px;font-weight:600;color:var(--sub);margin:22px 0 10px}
+h3:first-of-type{margin-top:0}
+
+/* KPI */
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 8px;margin-bottom:16px}
+.kpi > div{padding:2px 20px}
+.kpi > div + div{border-left:1px solid var(--chip)}
+.kpi .l{font-size:14px;color:var(--sub)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .unit{font-size:.6em;font-weight:600;margin-left:2px;color:var(--sub)}
+.kpi .s{font-size:13px;color:var(--faint)}
+.up{color:var(--green);font-weight:600}
+.down{color:var(--bad);font-weight:600}
+
+/* 한눈에 보기 */
+.sum{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sum li{background:var(--quote);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:16px;line-height:1.55}
+.sum li .rk{display:inline-flex;width:24px;height:24px;border-radius:6px;background:var(--text);color:var(--surface);font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-top:1px}
+.sum li b{font-weight:700}
+.sum li a{text-decoration:none}
+.sum li a:hover b{text-decoration:underline}
+
+/* 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.tbl th{font-size:14px;font-weight:500;color:var(--sub);text-align:left;padding:0 10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--chip);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right}
+.tbl td.r{white-space:nowrap}
+.tbl .sub{display:block;font-size:13px;color:var(--faint)}
+.tbl tr.hl td{background:var(--warm)}
+.tbl tr.me td{font-weight:700}
+.tbl .barcell{width:38%}
+.tbl-wrap{overflow-x:auto;margin:0 -26px;padding:0 26px}
+
+.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:4px;background:var(--blue)}
+.bar.g span{background:var(--green)}
+.bar.f span{background:var(--faint)}
+
+/* 누적 막대 */
+.stack{display:flex;height:30px;border-radius:7px;overflow:hidden;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.stack span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.stack .a{background:var(--s1);color:#fff}
+.stack .b{background:var(--s2);color:#fff}
+.stack .c{background:var(--s3);color:var(--text)}
+.stack .d{background:var(--s4);color:var(--sub)}
+@media (prefers-color-scheme: dark){.stack .b{color:#e9ebef}}
+.srow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:10px;font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* 콜아웃 */
+.callout{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--blue-soft);font-size:16px;line-height:1.55}
+.callout b{font-weight:700}
+.bul{margin:0;padding-left:20px;font-size:16px;line-height:1.7}
+.bul li + li{margin-top:4px}
+.bul b{font-weight:700}
+
+/* 퍼널 비교 카드 */
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.path{background:var(--quote);border-radius:12px;padding:16px 18px}
+.path .t{font-size:15px;font-weight:600;color:var(--sub)}
+.path .big{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.path .s{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.path .bar{margin-top:12px}
+.path.bad .big{color:var(--bad)}
+.path.bad .bar span{background:var(--bad)}
+
+/* 데이터 문제 */
+.issues{display:grid;gap:10px}
+.issue{border-radius:12px;padding:14px 16px;background:var(--quote);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.issue .tag{font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;background:var(--bad-soft);color:var(--bad);white-space:nowrap;margin-top:2px}
+.issue .tt{font-weight:700;font-size:16px}
+.issue .d{font-size:15px;color:var(--sub);margin-top:2px}
+
+.note{font-size:14px;color:var(--faint);margin-top:28px;text-align:center;line-height:1.7}
+
+@media (max-width:860px){
+  body{padding-left:0}
+  .nav{position:sticky;bottom:auto;width:auto;flex-direction:row;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav .brand{padding:0 6px 0 0}.nav .brand span{display:none}.nav .brand img{width:28px;height:28px}
+  .nav a{font-size:14px;padding:7px 10px;white-space:nowrap}
+  .nav .gap{display:none}
+  html{scroll-padding-top:64px}
+  h1{font-size:28px}
+  .kpi{grid-template-columns:repeat(2,1fr);row-gap:16px}
+  .kpi > div:nth-child(3){border-left:0}
+  .panel{padding:20px 18px}
+  .tbl-wrap{margin:0 -18px;padding:0 18px}
+  .tbl{font-size:15px}
+  .tbl .barcell{display:none}
+  .paths{grid-template-columns:1fr}
+  .srow{grid-template-columns:1fr;gap:4px}
+  .issue{grid-template-columns:1fr;gap:6px}
+  .issue .tag{justify-self:start}
+}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="섹션">
+  <div class="brand"><img src="assets/app-icon.jpg" alt=""><span>고객 특성 분석</span></div>
+  <a href="#top"><span class="n">·</span>한눈에 보기</a>
+  <div class="gap"></div>
+  <a href="#s1"><span class="n">1</span>방문 고객 구성</a>
+  <a href="#s2"><span class="n">2</span>국내주식 고객</a>
+  <a href="#s3"><span class="n">3</span>해외 거래고객</a>
+  <a href="#s4"><span class="n">4</span>탐색·주문 경로</a>
+  <a href="#s5"><span class="n">5</span>달러·환전</a>
+  <a href="#s6"><span class="n">6</span>거래 스타일</a>
+  <a href="#s7"><span class="n">7</span>신규 고객</a>
+  <a href="#s8"><span class="n">8</span>시장 점유율</a>
+  <div class="gap"></div>
+  <a href="#issues"><span class="n">!</span>데이터 문제</a>
+</nav>
+
+<div class="wrap">
+  <header id="top">
+    <div class="team">@euijeong Park · 2026년 12월 15일</div>
+    <h1>나무증권 해외주식 고객 특성 분석</h1>
+    <div class="updated">
+      <span>기준 기간 2026-05-26 ~ 06-23 (롤링 30일)</span><span class="sep">·</span>
+      <span>대시보드 4개 탭 (MAU 세그먼트 · 퍼널 · 코호트·리텐션 · 신규고객)</span>
+    </div>
+  </header>
+
+  <div class="card kpi">
+    <div><div class="l">앱 MAU</div><div class="v">226<span class="unit">만 명</span></div><div class="s"><span class="down">-3.1%</span> 전월 대비</div></div>
+    <div><div class="l">해외주식 거래고객</div><div class="v">33.4<span class="unit">만 명</span></div><div class="s"><span class="up">+6.2%</span> 전월 대비</div></div>
+    <div><div class="l">국내→해외 첫 거래</div><div class="v">2.6<span class="unit">만 명</span></div><div class="s"><span class="up">+53%</span> 전월 대비</div></div>
+    <div><div class="l">거래계좌 점유율</div><div class="v">7.7<span class="unit">%</span></div><div class="s">비대면 해외주식 4위</div></div>
+  </div>
+
+  <section class="card panel">
+    <h2>한눈에 보기</h2>
+    <p class="lead">다섯 줄 요약</p>
+    <ol class="sum">
+      <li><span class="rk">1</span><a href="#s1"><b>신규 유입이 약하다</b> — MAU의 94%가 기존 고객이고, 신규·복귀 방문자는 모두 줄고 있다.</a></li>
+      <li><span class="rk">2</span><a href="#s2"><b>가장 큰 기회는 국내주식만 하는 고객</b> — 125만 명(MAU 56%), 해외 첫 거래가 전월 대비 +53%.</a></li>
+      <li><span class="rk">3</span><a href="#s5"><b>해외 거래는 경험자와 달러 보유자가 만든다</b> — 거래고객의 91.7%가 경험자이고, 환전 단계에서 대부분 이탈한다.</a></li>
+      <li><span class="rk">4</span><a href="#s4"><b>가격을 보고 바로 결정한다</b> — 잔고·관심종목에서 출발해 호가·체결 탭에서 주문 전환이 가장 높다.</a></li>
+      <li><span class="rk">5</span><a href="#s8"><b>시장 점유율 4위(7.7%)</b> — 토스가 51.3%로 절반을 차지한다.</a></li>
+    </ol>
+  </section>
+
+  <section class="card panel" id="s1">
+    <h2><span class="no">1</span>오래 쓰는 고객 위주, 신규 유입은 약함</h2>
+    <p class="lead">앱 MAU 226만 명 기준</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>세그먼트</th><th class="r">인원</th><th class="r">비중</th><th class="barcell"></th><th class="r">전월 대비</th></tr></thead>
+      <tbody>
+        <tr><td>Returning<span class="sub">90일 안에 재방문</span></td><td class="r">213만</td><td class="r">94%</td><td class="barcell"><div class="bar"><span style="width:94%"></span></div></td><td class="r down">-1.4%</td></tr>
+        <tr><td>Resurrecting<span class="sub">90일 넘게 쉬다 복귀</span></td><td class="r">9.3만</td><td class="r">4.1%</td><td class="barcell"><div class="bar"><span style="width:4.1%"></span></div></td><td class="r down">-20.6%</td></tr>
+        <tr class="hl"><td>신규 방문</td><td class="r">4.2만</td><td class="r">1.9%</td><td class="barcell"><div class="bar"><span style="width:1.9%"></span></div></td><td class="r down">-29.5%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">→ <b>앱으로 들어오는 사람 자체가 줄고 있다.</b></div>
+  </section>
+
+  <section class="card panel" id="s2">
+    <h2><span class="no">2</span>국내주식만 하는 고객이 가장 큰 잠재 고객층</h2>
+    <p class="lead">앱 방문자를 주식 거래 경험으로 나눈 규모</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>방문자 구분</th><th class="r">규모</th><th class="barcell"></th><th class="r">해외 거래 전환</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>국내주식만 거래<span class="sub">해외주식 경험 없음</span></td><td class="r">125만<span class="sub">56%</span></td><td class="barcell"><div class="bar"><span style="width:56.4%"></span></div></td><td class="r">2.6만 · 2.1%</td></tr>
+        <tr><td>해외주식 경험 있음</td><td class="r">73만<span class="sub">33%</span></td><td class="barcell"><div class="bar"><span style="width:33.2%"></span></div></td><td class="r">30.6만 · 41.8%</td></tr>
+        <tr><td>주식 미경험</td><td class="r">17.6만<span class="sub">8%</span></td><td class="barcell"><div class="bar f"><span style="width:8%"></span></div></td><td class="r">–</td></tr>
+        <tr><td>당월 신규 계좌</td><td class="r">5.4만<span class="sub">2.4%</span></td><td class="barcell"><div class="bar f"><span style="width:2.4%"></span></div></td><td class="r">1,994 · 3.7%</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="bul" style="margin-top:16px">
+      <li>해외주식을 안 해 본 국내주식 거래 고객 <b>125만 명 (MAU의 56%)</b></li>
+      <li>이 중 이번 달 해외주식 첫 거래 2.6만 명 — 전환율 2.1%, <span class="up">전월 대비 +53%</span></li>
+      <li>해외 거래고객이 33.4만 명(+6.2%)으로 늘어난 것도 상당 부분 이 경로 덕분</li>
+      <li>주식을 아예 안 해 본 방문자는 17.6만 명(8%)으로 적다</li>
+    </ul>
+  </section>
+
+  <section class="card panel" id="s3">
+    <h2><span class="no">3</span>해외주식 거래고객은 이미 해 본 사람이 대부분</h2>
+    <p class="lead">해외주식 거래고객 33.4만 명의 구성</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Returning 25.8만</span><span><i style="background:var(--s2)"></i>Resurrecting 4.8만</span><span><i style="background:var(--s3)"></i>국내→해외 첫 거래 2.6만</span><span><i style="background:var(--s4)"></i>최초신규 0.2만</span></div>
+    <div class="stack" role="img" aria-label="Returning 77%, Resurrecting 14%, 국내에서 해외 첫 거래 8%, 최초신규 1%">
+      <span class="a" style="width:77.4%">77%</span><span class="b" style="width:14.3%">14%</span><span class="c" style="width:7.7%">8%</span><span class="d" style="width:.6%"></span>
+    </div>
+    <ul class="bul" style="margin-top:18px">
+      <li>거래고객의 <b>91.7%가 기존 경험자</b> (Returning 25.8만 + Resurrecting 4.8만)</li>
+      <li>이 고객들의 41.8%가 이번 달에도 거래</li>
+      <li>신규 계좌 개설 후 바로 해외주식을 산 고객은 1,994명 (신규 계좌의 3.7%)</li>
+    </ul>
+  </section>
+
+  <section class="card panel" id="s4">
+    <h2><span class="no">4</span>보유 잔고·관심종목에서 출발해 호가를 보고 산다</h2>
+    <p class="lead">갖고 있거나 지켜보던 종목을 확인하러 들어가는 패턴</p>
+    <h3>현재가 유입 경로</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>경로</th><th class="r">유입</th><th class="barcell"></th><th class="r">현재가 전환율</th></tr></thead>
+      <tbody>
+        <tr><td>주식 잔고·손익</td><td class="r">158만</td><td class="barcell"><div class="bar g"><span style="width:26.2%"></span></div></td><td class="r">26.2%</td></tr>
+        <tr class="hl"><td>통합검색</td><td class="r">97만</td><td class="barcell"><div class="bar g"><span style="width:32.7%"></span></div></td><td class="r">32.7%</td></tr>
+        <tr class="hl"><td>관심그룹</td><td class="r">93만</td><td class="barcell"><div class="bar g"><span style="width:31.5%"></span></div></td><td class="r">31.5%</td></tr>
+        <tr><td>미국주식 왜 움직일까<span class="sub">큐레이션</span></td><td class="r">55만</td><td class="barcell"><div class="bar f"><span style="width:16.2%"></span></div></td><td class="r">16.2%</td></tr>
+        <tr><td>큰손픽<span class="sub">큐레이션</span></td><td class="r">44만</td><td class="barcell"><div class="bar f"><span style="width:15.2%"></span></div></td><td class="r">15.2%</td></tr>
+        <tr><td>N2 유망종목<span class="sub">큐레이션</span></td><td class="r">11만</td><td class="barcell"><div class="bar f"><span style="width:14.9%"></span></div></td><td class="r">14.9%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint" style="margin:8px 0 0">유입 = 홈에서 해당 경로로 들어간 방문자 · 전환율 = 그중 현재가까지 간 비율</p>
+    <div class="callout">큐레이션 콘텐츠는 <b>방문은 많아도 현재가로 잘 넘어가지 않는다</b> (15~16%, 검색·관심그룹의 절반).</div>
+
+    <h3 style="margin-top:28px">현재가 탭별 주문 전환율</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>탭</th><th class="r">탭 방문</th><th class="barcell"></th><th class="r">주문 전환율</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>호가</td><td class="r">27만</td><td class="barcell"><div class="bar"><span style="width:50.5%"></span></div></td><td class="r">50.5%</td></tr>
+        <tr class="hl"><td>체결</td><td class="r">31만</td><td class="barcell"><div class="bar"><span style="width:49.1%"></span></div></td><td class="r">49.1%</td></tr>
+        <tr><td>차트<span class="sub">가장 많이 봄</span></td><td class="r">44만</td><td class="barcell"><div class="bar"><span style="width:47.9%"></span></div></td><td class="r">47.9%</td></tr>
+        <tr><td>뉴스 · 기업 · 수급</td><td class="r">19~23만</td><td class="barcell"><div class="bar f"><span style="width:42.5%"></span></div></td><td class="r">약 42%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">→ 차트 탭을 가장 많이 보지만 주문 전환은 호가·체결 탭이 가장 높다. <b>정보 탐색보다 가격을 보고 바로 결정하는 성향.</b></div>
+  </section>
+
+  <section class="card panel" id="s5">
+    <h2><span class="no">5</span>이미 달러를 가진 고객이 거래를 만든다</h2>
+    <p class="lead">주문화면 진입 39만 명이 어디로 갔나</p>
+    <div class="paths">
+      <div class="path">
+        <div class="t">매수 버튼 바로 클릭 · 달러 보유</div>
+        <div class="big">17.4만 체결</div>
+        <div class="s">클릭 24만 → 체결 72%</div>
+        <div class="bar g"><span style="width:72%"></span></div>
+      </div>
+      <div class="path bad">
+        <div class="t">환전 버튼 클릭 · 달러 없음</div>
+        <div class="big">9,334 체결</div>
+        <div class="s">클릭 3.8만 → 체결 24%</div>
+        <div class="bar"><span style="width:24.3%"></span></div>
+      </div>
+    </div>
+    <ul class="bul" style="margin-top:18px">
+      <li>달러가 없는 고객은 <b>환전 단계에서 대부분 이탈</b>한다.</li>
+      <li>주식모으기(신청 1,033명)와 소수점 거래(주문 5,870명)는 아직 아주 작다.</li>
+      <li>다만 소수점 거래는 매수 화면에 들어온 뒤로는 <b>41%가 끝까지 간다.</b></li>
+    </ul>
+  </section>
+
+  <section class="card panel" id="s6">
+    <h2><span class="no">6</span>거래 스타일은 스윙·가끔 거래 중심</h2>
+    <p class="lead">세그먼트별 30일 거래일 기준 구성</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>데일리 (15일↑)</span><span><i style="background:var(--s2)"></i>스윙 (3~14일)</span><span><i style="background:var(--s3)"></i>가끔 (2~3일)</span><span><i style="background:var(--s4)"></i>한번 (1회)</span></div>
+    <div class="srow"><span>최초신규</span><div class="stack"><span class="a" style="width:3%"></span><span class="b" style="width:32%">32%</span><span class="c" style="width:48%">48%</span><span class="d" style="width:17%">17%</span></div></div>
+    <div class="srow"><span>국내→해외 첫거래</span><div class="stack"><span class="a" style="width:8%"></span><span class="b" style="width:48%">48%</span><span class="c" style="width:33%">33%</span><span class="d" style="width:11%">11%</span></div></div>
+    <div class="srow"><span>Returning</span><div class="stack"><span class="a" style="width:14%">14%</span><span class="b" style="width:55%">55%</span><span class="c" style="width:25%">25%</span><span class="d" style="width:6%"></span></div></div>
+    <div class="srow"><span>Resurrecting</span><div class="stack"><span class="a" style="width:7%"></span><span class="b" style="width:44%">44%</span><span class="c" style="width:36%">36%</span><span class="d" style="width:13%">13%</span></div></div>
+    <p class="hint" style="margin:4px 0 0">숫자 없는 칸: 최초신규 데일리 약 3% · 국내→해외 데일리 약 8% · Returning 한번 약 6% · Resurrecting 데일리 약 7% (막대그래프에서 눈으로 읽은 값)</p>
+
+    <h3 style="margin-top:26px">매수 다음 달 행동</h3>
+    <div class="legend"><span><i style="background:var(--s1)"></i>보유 유지</span><span><i style="background:var(--s2)"></i>추가 매수</span><span><i style="background:var(--s3)"></i>일부 매도</span><span><i style="background:var(--s4)"></i>전량 매도</span></div>
+    <div class="stack" role="img" aria-label="보유 유지 36%, 추가 매수 25%, 일부 매도 22%, 전량 매도 17%">
+      <span class="a" style="width:36%">36%</span><span class="b" style="width:25%">25%</span><span class="c" style="width:22%">22%</span><span class="d" style="width:17%">17%</span>
+    </div>
+    <ul class="bul" style="margin-top:18px">
+      <li>데일리 트레이더는 소수지만 <b>M+12 리텐션 약 84%</b>로 충성도가 가장 높다.</li>
+      <li>한 번만 거래한 고객의 M+1 리텐션은 약 33%.</li>
+      <li><b>60% 넘게 들고 있거나 더 사므로</b> 장기 투자 성향에 가깝다.</li>
+    </ul>
+  </section>
+
+  <section class="card panel" id="s7">
+    <h2><span class="no">7</span>신규 고객은 천천히, 적게 넘어오고 1년 남는 건 4명 중 1명</h2>
+    <p class="lead">신규 가입 고객의 해외주식 첫 거래 누적 전환율</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>가입 후 기간</th><th class="barcell"></th><th class="r">첫 거래 전환율</th></tr></thead>
+      <tbody>
+        <tr><td>7일 이내</td><td class="barcell"><div class="bar"><span style="width:23%"></span></div></td><td class="r">2.3%</td></tr>
+        <tr><td>30일 이내</td><td class="barcell"><div class="bar"><span style="width:40%"></span></div></td><td class="r">4.0%</td></tr>
+        <tr><td>100일 이내</td><td class="barcell"><div class="bar"><span style="width:60%"></span></div></td><td class="r">약 5~7%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint" style="margin:8px 0 0">막대는 10%를 꽉 찬 기준으로 그림</p>
+    <ul class="bul" style="margin-top:16px">
+      <li>첫 거래한 신규 고객의 다음 달 재거래율 50~60%, <b>1년 뒤 잔존 20~30%</b></li>
+      <li>25년 10~12월처럼 가입자가 많았던 달의 코호트는 M+1 리텐션 39~55%로 낮다 → <b>대량 유입 고객은 오래 남지 않는다.</b></li>
+    </ul>
+  </section>
+
+  <section class="card panel" id="s8">
+    <h2><span class="no">8</span>시장 내 위치: 토스가 절반, 나무는 4위</h2>
+    <p class="lead">비대면 해외주식 거래계좌 기준 점유율 · 총 438만 좌 · 출처 디지털기획부 업계실적공유 (2026-05)</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>증권사</th><th class="barcell"></th><th class="r">점유율</th></tr></thead>
+      <tbody>
+        <tr><td>토스</td><td class="barcell"><div class="bar f"><span style="width:51.3%"></span></div></td><td class="r">51.3%</td></tr>
+        <tr><td>키움</td><td class="barcell"><div class="bar f"><span style="width:14.4%"></span></div></td><td class="r">14.4%</td></tr>
+        <tr><td>미래</td><td class="barcell"><div class="bar f"><span style="width:8.1%"></span></div></td><td class="r">8.1%</td></tr>
+        <tr class="hl me"><td>나무 (디지털사업부)</td><td class="barcell"><div class="bar g"><span style="width:7.7%"></span></div></td><td class="r">7.7%<span class="sub">33.6만 좌</span></td></tr>
+        <tr><td>한투</td><td class="barcell"><div class="bar f"><span style="width:7.3%"></span></div></td><td class="r">7.3%</td></tr>
+        <tr><td>삼성</td><td class="barcell"><div class="bar f"><span style="width:6.7%"></span></div></td><td class="r">6.7%</td></tr>
+        <tr><td>KB</td><td class="barcell"><div class="bar f"><span style="width:4.5%"></span></div></td><td class="r">4.5%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">한투(7.3%)와는 <b>0.4%p 차이</b>로 근소하다.</div>
+  </section>
+
+  <section class="card panel" id="issues">
+    <h2>검토 중 발견한 데이터 문제</h2>
+    <p class="lead">숫자를 인용하기 전에 확인이 필요한 부분</p>
+    <div class="issues">
+      <div class="issue"><span class="tag">갱신 중단</span><div><div class="tt">데이터가 6/23에서 멈춰 있다</div><div class="d">화면에는 "26년 12월 최신"으로 표시되지만 실제 기간은 6/23에서 멈춰 있다. 반년 전 데이터로, 갱신이 끊긴 것으로 보인다.</div></div></div>
+      <div class="issue"><span class="tag">집계 오류</span><div><div class="tt">신규고객 표 누적값 감소</div><div class="d">2026-W16 코호트의 D+30 누적이 474명인데 D+60이 303명. 누적 값은 줄 수 없으므로 집계 오류로 보인다.</div></div></div>
+      <div class="issue"><span class="tag">혼동</span><div><div class="tt">같은 이름, 다른 숫자</div><div class="d">퍼널 요약은 주문화면 84만 · 체결 33.4만, 단계별 퍼널은 39만 · 24.7만. 하나는 퍼널과 무관하게 센 값이라 정의가 다른데, 같은 이름으로 나란히 있어 혼동된다.</div></div></div>
+      <div class="issue"><span class="tag">정의 중복</span><div><div class="tt">거래 스타일 경계가 겹친다</div><div class="d">월 3일 거래가 '스윙(3~14일)'과 '가끔(2~3일)'에 둘 다 포함된다.</div></div></div>
+    </div>
+  </section>
+
+  <p class="note">출처: 해외주식 앱분석 대시보드 (SQ1 글로벌브로커리지) · 내부 자료</p>
+</div>
+
+<script>
+// 스크롤 위치에 맞춰 내비 강조
+const links=[...document.querySelectorAll('.nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function mark(){
+  let i=0;
+  secs.forEach((s,k)=>{ if(s && s.getBoundingClientRect().top<120) i=k; });
+  if(innerHeight+scrollY>=document.body.scrollHeight-4) i=secs.length-1;
+  links.forEach((a,k)=>a.classList.toggle('on',k===i));
+  const on=links[i], nav=document.querySelector('.nav');
+  if(innerWidth<=860 && on) nav.scrollLeft=on.offsetLeft-(nav.clientWidth-on.offsetWidth)/2;
+}
+addEventListener('scroll',mark,{passive:true}); mark();
+</script>
+</body>
+</html>
