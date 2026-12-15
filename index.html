@@ -14,7 +14,7 @@
   --green:#1a9b5e; --green-soft:#e6f5ed;
   --blue:#2f62e6; --blue-soft:#e9effd;
   --bad:#e0483e; --bad-soft:#fdecea; --chip:#f0f2f5;
-  --nav-hover:#eceef2; --nav-on:#e4e7ec; --warm:#fff7e0; --quote:#f8f9fb;
+  --stroke:#c4c9d1; --nav-hover:#eceef2; --nav-on:#e4e7ec; --warm:#fff7e0; --quote:#f8f9fb;
   --s1:#2f62e6; --s2:#6f93f0; --s3:#b3c6f7; --s4:#dfe6f6;
   color-scheme:light dark;
 }
@@ -24,7 +24,7 @@
   --green:#3cc382; --green-soft:#173225;
   --blue:#7397ff; --blue-soft:#1c2748;
   --bad:#ff6b61; --bad-soft:#3a1d1b; --chip:#252930;
-  --nav-hover:#1f2329; --nav-on:#2a2f37; --warm:#3a3117; --quote:#22262c;
+  --stroke:#4b515b; --nav-hover:#1f2329; --nav-on:#2a2f37; --warm:#3a3117; --quote:#22262c;
   --s1:#7397ff; --s2:#4f6fc4; --s3:#34477a; --s4:#283247;
 }
 img{opacity:.95}
@@ -56,7 +56,7 @@ h1{font-size:34px;line-height:1.25;margin:0 0 8px;letter-spacing:-.03em;font-wei
 .card{background:var(--surface);border-radius:14px}
 .panel{padding:24px 26px;margin-bottom:16px}
 h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-h2 .no{display:inline-flex;width:28px;height:28px;border-radius:8px;background:var(--text);color:var(--surface);font-size:15px;font-weight:700;align-items:center;justify-content:center;flex:none}
+h2 .no{display:inline-flex;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);font-size:15px;font-weight:700;align-items:center;justify-content:center;flex:none}
 .lead{font-size:17px;color:var(--sub);margin:8px 0 18px}
 .hint{font-size:13px;color:var(--faint)}
 h3{font-size:16px;font-weight:600;color:var(--sub);margin:22px 0 10px}
@@ -76,7 +76,7 @@ h3:first-of-type{margin-top:0}
 /* 한눈에 보기 */
 .sum{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .sum li{background:var(--quote);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:16px;line-height:1.55}
-.sum li .rk{display:inline-flex;width:24px;height:24px;border-radius:6px;background:var(--text);color:var(--surface);font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-top:1px}
+.sum li .rk{display:inline-flex;width:24px;height:24px;border-radius:6px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-top:1px}
 .sum li b{font-weight:700}
 .sum li a{text-decoration:none}
 .sum li a:hover b{text-decoration:underline}
