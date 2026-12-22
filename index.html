@@ -116,13 +116,6 @@ h3:first-of-type{margin-top:0}
 .path.bad .big{color:var(--bad)}
 .path.bad .bar span{background:var(--bad)}
 
-/* 데이터 문제 */
-.issues{display:grid;gap:10px}
-.issue{border-radius:12px;padding:14px 16px;background:var(--quote);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
-.issue .tag{font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;background:var(--bad-soft);color:var(--bad);white-space:nowrap;margin-top:2px}
-.issue .tt{font-weight:700;font-size:16px}
-.issue .d{font-size:15px;color:var(--sub);margin-top:2px}
-
 .note{font-size:14px;color:var(--faint);margin-top:28px;text-align:center;line-height:1.7}
 
 @media (max-width:860px){
@@ -142,8 +135,6 @@ h3:first-of-type{margin-top:0}
   .tbl .barcell{display:none}
   .paths{grid-template-columns:1fr}
   .srow{grid-template-columns:1fr;gap:4px}
-  .issue{grid-template-columns:1fr;gap:6px}
-  .issue .tag{justify-self:start}
 }
 </style>
 </head>
@@ -160,8 +151,6 @@ h3:first-of-type{margin-top:0}
   <a href="#s6"><span class="n">6</span>거래 스타일</a>
   <a href="#s7"><span class="n">7</span>신규 고객</a>
   <a href="#s8"><span class="n">8</span>시장 점유율</a>
-  <div class="gap"></div>
-  <a href="#issues"><span class="n">!</span>데이터 문제</a>
 </nav>
 
 <div class="wrap">
@@ -352,17 +341,6 @@ h3:first-of-type{margin-top:0}
       </tbody>
     </table></div>
     <div class="callout">한투(7.3%)와는 <b>0.4%p 차이</b>로 근소하다.</div>
-  </section>
-
-  <section class="card panel" id="issues">
-    <h2>검토 중 발견한 데이터 문제</h2>
-    <p class="lead">숫자를 인용하기 전에 확인이 필요한 부분</p>
-    <div class="issues">
-      <div class="issue"><span class="tag">갱신 중단</span><div><div class="tt">데이터가 6/23에서 멈춰 있다</div><div class="d">화면에는 "26년 12월 최신"으로 표시되지만 실제 기간은 6/23에서 멈춰 있다. 반년 전 데이터로, 갱신이 끊긴 것으로 보인다.</div></div></div>
-      <div class="issue"><span class="tag">집계 오류</span><div><div class="tt">신규고객 표 누적값 감소</div><div class="d">2026-W16 코호트의 D+30 누적이 474명인데 D+60이 303명. 누적 값은 줄 수 없으므로 집계 오류로 보인다.</div></div></div>
-      <div class="issue"><span class="tag">혼동</span><div><div class="tt">같은 이름, 다른 숫자</div><div class="d">퍼널 요약은 주문화면 84만 · 체결 33.4만, 단계별 퍼널은 39만 · 24.7만. 하나는 퍼널과 무관하게 센 값이라 정의가 다른데, 같은 이름으로 나란히 있어 혼동된다.</div></div></div>
-      <div class="issue"><span class="tag">정의 중복</span><div><div class="tt">거래 스타일 경계가 겹친다</div><div class="d">월 3일 거래가 '스윙(3~14일)'과 '가끔(2~3일)'에 둘 다 포함된다.</div></div></div>
-    </div>
   </section>
 
   <p class="note">출처: 해외주식 앱분석 대시보드 (SQ1 글로벌브로커리지) · 내부 자료</p>
